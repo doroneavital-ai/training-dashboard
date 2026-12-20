@@ -1,0 +1,27 @@
+# Everything is ignored unless listed, so personal files cannot be published by accident
+*
+!*/
+data/
+site/
+!.gitignore
+!.github/workflows/sync.yml
+!README.md
+!requirements.txt
+!alerts.py
+!auth.py
+!build.py
+!cloud.py
+!coach_week.py
+!export_coach.py
+!garmin_api.py
+!pull.py
+!push.py
+!serve.py
+!test_app.py
+!test_cloud.py
+!test_connection.py
+!dashboard_template.html
+!static/*
+!refresh.bat
+!export_coach.bat
+!start_dashboard.bat

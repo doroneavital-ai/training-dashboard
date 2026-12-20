@@ -1,0 +1,70 @@
+name: Sync
+
+on:
+  schedule:
+    - cron: "17 * * * *" # once an hour; GitHub may run it late
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Encrypted request from the dashboard
+        required: false
+
+permissions:
+  contents: write # save the encrypted data
+  pages: write
+  id-token: write
+  actions: write # keep the schedule switched on
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+    env:
+      TZ: Asia/Jerusalem
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -q -r requirements.txt
+
+      - name: Get the encrypted data
+        run: |
+          git fetch -q --depth 1 origin data
+          git show FETCH_HEAD:state.enc > state.enc
+
+      - name: Sync with Garmin
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_PERSONAL_API_KEY }}
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+          DASH_COMMAND: ${{ inputs.command }}
+        run: python cloud.py run
+
+      # One commit, replaced each time, so old copies do not pile up
+      - name: Save the encrypted data
+        run: |
+          git config user.name "sync"
+          git config user.email "sync@users.noreply.github.com"
+          blob=$(git hash-object -w state.enc)
+          tree=$(printf '100644 blob %s\tstate.enc\n' "$blob" | git mktree)
+          git push -q -f origin "$(git commit-tree "$tree" -m 'Encrypted data')":refs/heads/data
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+          retention-days: 1
+      - uses: actions/deploy-pages@v4
+
+      - name: Keep the schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/sync.yml/enable" || true

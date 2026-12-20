@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<meta name="theme-color" content="#f2efe7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0d0c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme: light;
+  --page:#f2efe7; --surface:#fcfcfb; --surface-2:#f4f2ec;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#7c7a74;
+  --grid:#e6e4dc; --axis:#c3c2b7; --ring:rgba(11,11,11,.09);
+  --band:rgba(110,140,90,.14); --hl:rgba(11,11,11,.05);
+  --s-gym:#2a78d6; --s-run:#eb6834; --s-swim:#1baf7a; --s-bike:#eda100; --s-other:#e87ba4;
+  --accent:#4d7a3a; --accent-soft:rgba(77,122,58,.38);
+  --z1:#86b6ef; --z2:#5598e7; --z3:#2a78d6; --z4:#1c5cab; --z5:#104281;
+  --ridge-1:rgba(120,96,60,.10); --ridge-2:rgba(77,122,58,.12); --sun:rgba(235,104,52,.16);
+  --good:#0ca30c; --warn:#b77a00; --bad:#d03b3b;
+  --tip-bg:#1d1c1a; --tip-ink:#f0efec;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --page:#0d0d0c; --surface:#1a1a19; --surface-2:#222220;
+    --ink:#f0efec; --ink-2:#c3c2b7; --muted:#8f8d86;
+    --grid:#2c2c2a; --axis:#3d3d3a; --ring:rgba(255,255,255,.08);
+    --band:rgba(143,181,115,.14); --hl:rgba(255,255,255,.05);
+    --s-gym:#3987e5; --s-run:#d95926; --s-swim:#199e70; --s-bike:#c98500; --s-other:#d55181;
+    --accent:#8fb573; --accent-soft:rgba(143,181,115,.40);
+    --z1:#184f95; --z2:#256abf; --z3:#3987e5; --z4:#6da7ec; --z5:#9ec5f4;
+    --ridge-1:rgba(200,180,150,.06); --ridge-2:rgba(143,181,115,.08); --sun:rgba(217,89,38,.20);
+    --good:#0ca30c; --warn:#fab219; --bad:#e66767;
+    --tip-bg:#f0efec; --tip-ink:#0b0b0b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#0d0d0c; --surface:#1a1a19; --surface-2:#222220;
+  --ink:#f0efec; --ink-2:#c3c2b7; --muted:#8f8d86;
+  --grid:#2c2c2a; --axis:#3d3d3a; --ring:rgba(255,255,255,.08);
+  --band:rgba(143,181,115,.14); --hl:rgba(255,255,255,.05);
+  --s-gym:#3987e5; --s-run:#d95926; --s-swim:#199e70; --s-bike:#c98500; --s-other:#d55181;
+  --accent:#8fb573; --accent-soft:rgba(143,181,115,.40);
+  --z1:#184f95; --z2:#256abf; --z3:#3987e5; --z4:#6da7ec; --z5:#9ec5f4;
+  --ridge-1:rgba(200,180,150,.06); --ridge-2:rgba(143,181,115,.08); --sun:rgba(217,89,38,.20);
+  --good:#0ca30c; --warn:#fab219; --bad:#e66767;
+  --tip-bg:#f0efec; --tip-ink:#0b0b0b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:34px;height:34px;flex:none}
+.brand h1{font-size:19px;margin:0;font-weight:680;letter-spacing:-.015em}
+.brand .asof{color:var(--muted);font-size:12.5px}
+.iconbtn{border:0;background:var(--surface);color:var(--ink-2);width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 1px var(--ring);cursor:pointer;font-size:16px;flex:none}
+.actions{display:flex;gap:8px;align-items:center;flex:none}
+.btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:0;border-radius:10px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--ring);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.btn:hover,.iconbtn:hover{box-shadow:0 0 0 1px var(--axis)}
+.btn:disabled{opacity:.55;cursor:progress}
+.btn .ico{font-size:15px;line-height:1;display:inline-block}
+.btn.spin .ico{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--tip-bg);color:var(--tip-ink);padding:11px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 10px 32px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px)}
+#toast[hidden]{display:none}
+#toast .tb{border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;background:var(--tip-ink);color:var(--tip-bg);text-decoration:none}
+#toast .tb.ghost{background:transparent;color:var(--tip-ink);box-shadow:inset 0 0 0 1px currentColor;opacity:.8}
+.grid{display:grid;gap:14px}
+.hero{grid-template-columns:1.3fr 1fr 1fr}
+@media (max-width:960px){.hero{grid-template-columns:1fr 1fr}.hero .race{grid-column:1/-1}}
+@media (max-width:620px){.hero{grid-template-columns:1fr}}
+.card{background:var(--surface);border-radius:18px;box-shadow:0 0 0 1px var(--ring);padding:18px 18px 16px;position:relative;overflow:hidden;min-width:0}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.big{font-size:60px;font-weight:720;letter-spacing:-.035em;line-height:1;font-variant-numeric:lining-nums}
+.big small{font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2);margin-left:6px}
+.mid{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.sub{color:var(--ink-2);font-size:13.5px}
+.muted{color:var(--muted)}
+.race{min-height:250px;display:flex;flex-direction:column}
+.race .row{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+.race .meta{margin-top:8px}
+.race .foot{margin-top:auto;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:4px 10px;box-shadow:0 0 0 1px var(--ring)}
+.pill b{color:var(--ink);font-weight:650}
+.ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:120px;pointer-events:none}
+.weekbar{height:6px;border-radius:3px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--ring);margin-top:14px;overflow:hidden;position:relative;z-index:1}
+.weekbar span{display:block;height:100%;background:var(--s-run);border-radius:3px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;align-items:end}
+.strip .day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.strip .col{width:100%;max-width:26px;height:64px;display:flex;align-items:flex-end;background:var(--surface-2);border-radius:6px;overflow:hidden}
+.strip .col i{display:block;width:100%;background:var(--s-run);border-radius:4px 4px 0 0}
+.strip .dots{display:flex;gap:3px;height:7px}
+.strip .dots b{width:7px;height:7px;border-radius:50%}
+.strip .day.future{opacity:.45}
+.strip .day.today .lbl{color:var(--ink);font-weight:700}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;margin-top:14px;font-size:13.5px;align-items:baseline}
+.kv .h{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:650}
+.kv .n{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.kv .n.then{color:var(--ink-2);font-weight:500}
+section{margin-top:30px}
+.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 2px 12px}
+.sechead h2{font-size:17px;margin:0;font-weight:680;letter-spacing:-.01em}
+.sechead p{margin:2px 0 0;color:var(--ink-2);font-size:13.5px}
+.chips{display:flex;gap:4px;background:var(--surface);padding:3px;border-radius:999px;box-shadow:0 0 0 1px var(--ring)}
+.chip{border:0;background:transparent;color:var(--ink-2);padding:5px 11px;border-radius:999px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:600}
+.two{grid-template-columns:1.25fr 1fr}
+.quad{grid-template-columns:1fr 1fr}
+@media (max-width:880px){.two,.quad{grid-template-columns:1fr}}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cardhead h3{font-size:14.5px;margin:0;font-weight:650}
+.cardhead .q{font-size:12.5px;color:var(--muted);margin-top:1px}
+.stat{text-align:right;flex:none}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;color:var(--ink-2);font-weight:600;margin-left:3px}
+.stat .s{font-size:12px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2);margin:8px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.legend i.line{height:2px;width:16px;border-radius:1px}
+.legend i.dash{height:0;width:16px;border-radius:0;border-top:2px dashed var(--ink-2);background:none!important}
+.legend i.dot{width:7px;height:7px;border-radius:50%}
+.legend i.band{width:16px;height:10px;border-radius:2px;background:var(--band)}
+.chart{display:block;overflow:visible;touch-action:pan-y}
+.chart text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.host{margin-top:6px;min-height:40px}
+.empty{color:var(--muted);font-size:13px;padding:30px 0;text-align:center}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--tip-bg);color:var(--tip-ink);padding:8px 11px;border-radius:10px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 28px rgba(0,0,0,.28);max-width:270px}
+#tip b{font-weight:650}
+#tip .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+table.cmp th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650;text-align:right;padding:6px 6px 8px;border-bottom:1px solid var(--grid)}
+table.cmp th:first-child{text-align:left}
+table.cmp td{padding:9px 6px;border-bottom:1px solid var(--grid);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
+table.cmp td:first-child{text-align:left;font-weight:600;white-space:nowrap}
+table.cmp tr:last-child td{border-bottom:0}
+table.cmp .p{font-weight:650}
+table.cmp .s2{display:block;color:var(--ink-2);font-size:12px;font-weight:400}
+table.cmp td.now{background:var(--surface-2)}
+.sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;vertical-align:0}
+.zones{display:flex;gap:2px;height:16px;margin-top:12px;border-radius:5px;overflow:hidden}
+.zones div{height:100%;min-width:2px}
+.zlab{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.zlab b{display:block;color:var(--ink);font-size:13px}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;margin-top:2px}
+.status .ic{font-size:11px}
+.records{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.rec{padding:14px 14px 12px}
+.rec .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:650}
+.rec .v{font-size:24px;font-weight:720;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.rec .x{font-size:12.5px;color:var(--ink-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec a{text-decoration:none}
+.rec a:hover .v{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.list{margin-top:6px}
+.list a{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--grid);text-decoration:none}
+.list a:last-child{border-bottom:0}
+.list .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .dt{font-size:12px;color:var(--muted)}
+.list .r{text-align:right;font-variant-numeric:tabular-nums;font-size:13.5px;font-weight:600}
+.list .r span{display:block;font-size:12px;color:var(--ink-2);font-weight:400}
+.wnav .chip{min-width:34px;font-size:13px}
+.wnav .chip:disabled{opacity:.35;cursor:default}
+.kgroups{display:grid;grid-template-columns:1fr 1.6fr;gap:18px}
+@media (max-width:980px){.kgroups{grid-template-columns:1fr}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-top:8px}
+.tile{background:var(--surface-2);border-radius:12px;padding:10px 12px;box-shadow:0 0 0 1px var(--ring);min-width:0}
+.tile .l{font-size:11.5px;color:var(--ink-2);font-weight:600}
+.tile .v{font-size:22px;font-weight:720;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .v small{font-size:12px;color:var(--ink-2);font-weight:600;margin-left:3px}
+.tile .d{font-size:11.5px;color:var(--ink-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tscroll{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+table.days{width:100%;min-width:720px;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.days th,table.days td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--grid);white-space:nowrap}
+table.days thead th{font-size:11px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+table.days thead th b{display:block;color:var(--ink);font-size:13px;letter-spacing:0;text-transform:none}
+table.days tbody th{text-align:left;font-weight:600;color:var(--ink-2);font-size:12.5px;position:sticky;left:0;background:var(--surface);z-index:1;padding-left:2px}
+table.days tr:last-child th,table.days tr:last-child td{border-bottom:0}
+table.days .today{background:var(--surface-2)}
+table.days thead th.today b{color:var(--s-run)}
+table.days .fut{color:var(--muted);opacity:.5}
+table.days .na{color:var(--muted)}
+table.days .s2{display:block;font-size:11px;color:var(--ink-2)}
+@media (max-width:620px){table.days{min-width:600px;font-size:12.5px}table.days th,table.days td{padding:7px 4px}}
+.sess{display:flex;flex-direction:column;gap:3px;align-items:center}
+.sess a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-weight:600}
+.sess i{width:8px;height:8px;border-radius:2px;display:inline-block}
+footer{margin-top:36px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:620px){.big{font-size:52px}.card{padding:16px 14px 14px}}
+#offline{display:flex;align-items:center;gap:10px;background:var(--surface);box-shadow:0 0 0 1px var(--ring);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13.5px;color:var(--ink-2)}
+#offline[hidden]{display:none}
+#offline b{color:var(--ink)}
+.btn[hidden]{display:none}
+.daycards{display:none}
+.dayc{padding:14px 0;border-bottom:1px solid var(--grid)}
+.dayc:last-child{border-bottom:0;padding-bottom:2px}
+.dayc h4{margin:0 0 4px;font-size:15px;font-weight:680}
+.dayc.today h4{color:var(--s-run)}
+.dayc .ses{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-size:14.5px}
+.dayc .ses i{width:10px;height:10px;border-radius:3px;flex:none}
+.dayc .ses b{font-weight:650}
+.dayc .ses span{color:var(--ink-2);font-size:13px;margin-left:auto;text-align:right}
+.dayc .rest{color:var(--muted);font-size:13.5px;padding:4px 0 6px}
+.dayc dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin:6px 0 0}
+.dayc dt{font-size:12px;color:var(--ink-2)}
+.dayc dd{margin:0;font-size:15.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.dayc dd .s2{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+dialog{border:0;padding:0;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--ring),0 24px 80px rgba(0,0,0,.4);width:min(460px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.panel{padding:18px}
+.panel h2{font-size:18px;margin:0;font-weight:680}
+.panel h3{font-size:14px;margin:22px 0 2px;font-weight:680}
+.panel p{margin:2px 0 8px;color:var(--ink-2);font-size:13.5px}
+.panel .phead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel .opt{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;border-bottom:1px solid var(--grid);font-size:14.5px}
+.panel input[type=number]{width:76px;height:38px;border:0;border-radius:9px;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--axis);font:inherit;font-size:16px;text-align:right;padding:0 8px}
+.panel input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.panel .prow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.panel .note{min-height:20px;margin-top:10px;font-size:13.5px;color:var(--ink)}
+.btn.main{background:var(--ink);color:var(--surface)}
+:is(button,a,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:620px){
+  .top{flex-wrap:wrap}
+  .brand{flex:1 1 100%}
+  .actions{flex:1 1 100%}
+  .actions .btn{flex:1;justify-content:center;padding:0 8px;white-space:nowrap}
+  .eyebrow,.kv .h,.rec .l,table.cmp th{font-size:12px}
+  .tile .l,.tile .d,.strip .day,.zlab{font-size:12px}
+  .tile .d{white-space:normal}
+  .tiles{grid-template-columns:1fr 1fr}
+  .records{grid-template-columns:1fr 1fr}
+  .days-table{display:none}
+  .daycards{display:block}
+}
+@media (max-width:620px),(pointer:coarse){
+  .btn,.iconbtn{height:44px}
+  .iconbtn{width:44px}
+  .chip{min-height:40px;padding:5px 14px;font-size:13.5px}
+  .wnav .chip{min-width:44px}
+  #toast .tb{min-height:40px;padding:8px 14px;display:inline-flex;align-items:center}
+}
+@media (prefers-reduced-motion:reduce){.btn.spin .ico{animation-duration:3s}}
+</style>
+</head>
+<body>
+<div id="tip" hidden></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" style="fill:var(--ink)"/><path d="M5 25 L13 14 L17 19 L21 12 L29 25 Z" style="fill:var(--surface)"/><circle cx="24" cy="9" r="2.6" style="fill:var(--s-run)"/></svg>
+      <div><h1 id="title"></h1><div class="asof" id="asof"></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnRefresh" title="Pull new data from Garmin and rebuild"><span class="ico">↻</span><span class="t">Refresh</span></button>
+      <button class="btn" id="btnExport" title="Refresh, then create coach_export.md (last 6 weeks)"><span class="ico">⇩</span><span class="t">Coach export</span></button>
+      <button class="iconbtn" id="bell" title="Phone alerts and settings" aria-label="Phone alerts and settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
+      <button class="iconbtn" id="theme" title="Switch light / dark" aria-label="Switch light or dark theme">◐</button>
+    </div>
+  </header>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <div id="offline" role="status" hidden></div>
+  <dialog id="panel" aria-labelledby="panelTitle"><div class="panel">
+    <div class="phead"><h2 id="panelTitle">Alerts &amp; settings</h2><button class="btn" id="pClose">Close</button></div>
+    <h3>This device</h3>
+    <p id="pState"></p>
+    <div class="prow"><button class="btn main" id="pOn" hidden>Turn on alerts here</button><button class="btn" id="pTest" hidden>Send a test</button><button class="btn" id="pOff" hidden>Turn off here</button></div>
+    <form id="pForm"></form>
+    <div class="note" id="pNote" role="status" aria-live="polite"></div>
+    <h3>Access</h3>
+    <p id="pSync"></p>
+    <div class="prow"><a class="btn" id="pPass" href="/login" style="text-decoration:none" hidden></a><button class="btn" id="pOut" hidden>Log out</button></div>
+  </div></dialog>
+
+  <div class="grid hero">
+    <div class="card race" id="race"></div>
+    <div class="card" id="week"></div>
+    <div class="card" id="prog"></div>
+  </div>
+
+  <section id="wkd">
+    <div class="sechead">
+      <div><h2 id="wkdTitle">This week</h2><p id="wkdSub">Training and recovery, day by day</p></div>
+      <div class="chips wnav">
+        <button class="chip" id="wkPrev" aria-label="Previous week">‹</button>
+        <button class="chip" id="wkNow">This week</button>
+        <button class="chip" id="wkNext" aria-label="Next week">›</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kgroups">
+        <div><div class="eyebrow">Training</div><div class="tiles" id="wkdTrain"></div></div>
+        <div><div class="eyebrow">Recovery &amp; health</div><div class="tiles" id="wkdHealth"></div></div>
+      </div>
+      <div class="cardhead" style="margin-top:20px"><div><h3>Day by day</h3><div class="q">Select a session to open it in Garmin · today is highlighted</div></div></div>
+      <div class="tscroll days-table"><table class="days" id="wkdTable"></table></div>
+      <div class="daycards" id="wkdCards"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead">
+      <div><h2>Weekly running distance</h2><p>Are my weeks building? Bars are Sunday–Saturday weeks; the line is the 4-week average.</p></div>
+      <div class="chips" id="wkChips"></div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <div class="cardhead"><div><h3>Kilometres per week</h3><div class="q">Point at or tap a bar for runs, time, long run and pace</div></div><div class="stat" id="wkStat"></div></div>
+        <div class="legend"><span><i style="background:var(--s-run)"></i>Run km</span><span><i class="dash"></i>4-week average</span></div>
+        <div class="host" id="wkChart"></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><div><h3>This build vs your last marathon build</h3><div class="q">Weekly km by weeks before race day</div></div></div>
+        <div class="legend" id="bdLegend"></div>
+        <div class="host" id="bdChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead"><div><h2>This week vs recent weeks</h2><p>Distance, time and sessions by sport.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <div class="cardhead"><div><h3>By sport</h3><div class="q" id="cmpQ"></div></div></div>
+        <div style="overflow-x:auto"><table class="cmp" id="cmp"></table></div>
+        <div style="margin-top:18px">
+          <div class="cardhead"><div><h3>Heart-rate zones, last 28 days</h3><div class="q">Am I keeping easy days easy?</div></div><div class="stat" id="zStat"></div></div>
+          <div class="zones" id="zones"></div>
+          <div class="zlab" id="zlab"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><div><h3>Hours per week by sport</h3><div class="q">Last 16 weeks</div></div></div>
+        <div class="legend" id="hrsLegend"></div>
+        <div class="host" id="hrsChart"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead">
+      <div><h2>Load &amp; recovery</h2><p id="trSub">Is my body absorbing the training?</p></div>
+      <div class="chips" id="trChips"></div>
+    </div>
+    <div class="grid quad">
+      <div class="card"><div class="cardhead"><div><h3>Training load</h3><div class="q">Am I ramping up too fast?</div></div><div class="stat" id="ldStat"></div></div>
+        <div class="legend"><span><i class="line" style="background:var(--accent)"></i>Acute · last 7 days</span><span><i class="dash"></i>Chronic · 28-day weekly avg</span></div>
+        <div class="host" id="ldChart"></div></div>
+      <div class="card"><div class="cardhead"><div><h3>Resting heart rate</h3><div class="q">Lower and steady means fitter and recovered</div></div><div class="stat" id="rhStat"></div></div>
+        <div class="legend"><span><i class="dot" style="background:var(--accent-soft)"></i>Daily</span><span><i class="line" style="background:var(--accent)"></i>7-day average</span></div>
+        <div class="host" id="rhChart"></div></div>
+      <div class="card"><div class="cardhead"><div><h3>HRV</h3><div class="q">Within your baseline band means recovered</div></div><div class="stat" id="hvStat"></div></div>
+        <div class="legend"><span><i class="dot" style="background:var(--accent-soft)"></i>Overnight</span><span><i class="line" style="background:var(--accent)"></i>7-day average</span><span><i class="band"></i>Baseline</span></div>
+        <div class="host" id="hvChart"></div></div>
+      <div class="card"><div class="cardhead"><div><h3>Sleep</h3><div class="q">Am I sleeping enough to recover?</div></div><div class="stat" id="slStat"></div></div>
+        <div class="legend"><span><i style="background:var(--accent-soft)"></i>Hours per night</span><span><i class="dash"></i>7-day average</span></div>
+        <div class="host" id="slChart"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead"><div><h2>Records &amp; biggest days</h2><p id="recSub"></p></div></div>
+    <div class="grid records" id="records"></div>
+  </section>
+
+  <section>
+    <div class="sechead"><div><h2>Latest sessions</h2><p>Select one to open it in Garmin Connect.</p></div></div>
+    <div class="card"><div class="list" id="latest"></div></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function(){
+"use strict";
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = s => document.querySelector(s);
+/* Set when GitHub hosts this page (static/cloud.html); null when serve.py does. */
+const CLOUD = window.GD_CLOUD || null;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+/* Send an encrypted request to the cloud job and wait until it has been carried out. */
+async function cloudDo(cmd){
+  if (!CLOUD.token) throw new Error('The connection to GitHub is not set up yet, so this button cannot work.');
+  const id = crypto.randomUUID();
+  try { await CLOUD.send({...cmd, id}); }
+  catch (e) { throw e instanceof TypeError ? new Error('No connection. Check your internet and try again.') : e; }
+  for (const end = Date.now() + 300000; Date.now() < end;) {
+    await pause(8000);
+    try { const p = await CLOUD.peek(); if (p.applied.includes(id)) { Object.assign(CLOUD, p); return; } } catch (e) {}
+  }
+  throw new Error('GitHub is taking longer than usual. Try again in a few minutes.');
+}
+const NS = 'http://www.w3.org/2000/svg';
+const SP = D.sports; // [key,label,cssVar]
+const SPV = Object.fromEntries(SP.map(s => [s[0], s[2]]));
+const SPL = Object.fromEntries(SP.map(s => [s[0], s[1]]));
+const W = D.weeks, NW = W.length;
+const DIST = new Set(['Run', 'Swim', 'Bike']); // sports where distance is the headline number
+
+/* ---------- formatting ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const km1 = v => v == null ? '–' : (v >= 100 ? v.toFixed(0) : v.toFixed(1));
+const hm = s => { const m = Math.round((s || 0) / 60); return m >= 60 ? `${Math.floor(m/60)}h ${pad2(m%60)}m` : `${m}m`; };
+const clock = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return h ? `${h}:${pad2(m)}:${pad2(x)}` : `${m}:${pad2(x)}`; };
+const pace = (sec, k) => k > 0 ? clock(sec / k) + ' /km' : '–';
+const dt = iso => new Date(iso + 'T12:00:00');
+const dfmt = (iso, o) => dt(iso).toLocaleDateString('en-GB', o || {day:'numeric', month:'short'});
+const addDays = (iso, n) => { const d = dt(iso); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const garmin = id => `https://connect.garmin.com/modern/activity/${id}`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const arrow = d => d > 0.5 ? '▲' : d < -0.5 ? '▼' : '■';
+
+/* ---------- tooltip ---------- */
+const tip = $('#tip');
+function showTip(html, x, y){
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let l = x + 14, t = y + 14;
+  if (l + r.width > innerWidth - 8) l = x - r.width - 14;
+  if (l < 8) l = 8;
+  if (t + r.height > innerHeight - 8) t = y - r.height - 14;
+  if (t < 8) t = 8;
+  tip.style.left = l + 'px'; tip.style.top = t + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+let tapped = null; // after a tap the tooltip stays until you scroll or tap elsewhere
+const leave = (e, off) => { if (e.pointerType === 'touch') tapped = off; else off(); };
+const clearTap = () => { if (tapped) { tapped(); tapped = null; } };
+addEventListener('pointerdown', clearTap, true);
+addEventListener('scroll', () => { clearTap(); hideTip(); }, {passive: true});
+
+/* ---------- svg helpers ---------- */
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs || {}) {
+    if (k === 'style') Object.assign(e.style, attrs.style); else e.setAttribute(k, attrs[k]);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, n){
+  const span = (hi - lo) || 1, raw = span / (n || 4);
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const step = (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step;
+  const out = []; for (let v = a; v <= b + step * 1e-6; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function frame(host, H){
+  host.innerHTML = '';
+  const w = Math.max(260, Math.floor(host.clientWidth));
+  const svg = el('svg', {viewBox: `0 0 ${w} ${H}`, width: w, height: H, class: 'chart', role: 'img'}, host);
+  return {svg, w};
+}
+function topRounded(x, y, w, h, r){
+  r = Math.max(0, Math.min(r, w / 2, h));
+  return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`;
+}
+function gridY(svg, ticks, y, M, w, fmt){
+  ticks.forEach(t => {
+    el('line', {x1: M.l, x2: w - M.r, y1: y(t), y2: y(t), style: {stroke: 'var(--grid)', strokeWidth: 1}}, svg);
+    const tx = el('text', {x: M.l - 7, y: y(t) + 3.5, 'text-anchor': 'end'}, svg); tx.textContent = fmt ? fmt(t) : t;
+  });
+}
+function linePath(xs, ys){
+  let d = '', pen = false;
+  ys.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + xs(i).toFixed(1) + ',' + v.toFixed(1); pen = true; });
+  return d;
+}
+
+/* ---------- bar chart (single or stacked) ---------- */
+function barChart(host, o){
+  const H = o.height || 230, M = {l: 38, r: 10, t: 12, b: 26};
+  const {svg, w} = frame(host, H);
+  const n = o.labels.length, pw = w - M.l - M.r, ph = H - M.t - M.b;
+  const tot = o.labels.map((_, i) => o.series.reduce((s, se) => s + (se.values[i] || 0), 0));
+  const ov = o.overlay ? o.overlay.values.filter(v => v != null) : [];
+  const max = Math.max(o.minMax || 1, ...tot, ...ov);
+  const ticks = niceTicks(0, max * 1.04, 4), ymax = ticks[ticks.length - 1];
+  const y = v => M.t + ph - (v / ymax) * ph;
+  gridY(svg, ticks, y, M, w, o.yFmt);
+  const band = pw / n, bw = Math.max(1, Math.min(o.maxBar || 26, band * (band > 6 ? 0.68 : 0.8)));
+  const hl = el('rect', {x: 0, y: M.t, width: band, height: ph, rx: 4, style: {fill: 'var(--hl)', opacity: 0}}, svg);
+  const cx = i => M.l + i * band + band / 2;
+  for (let i = 0; i < n; i++) {
+    const x = cx(i) - bw / 2;
+    const segs = o.series.filter(se => (se.values[i] || 0) > 0);
+    let acc = 0;
+    segs.forEach((se, j) => {
+      const v = se.values[i], top = y(acc + v); let bot = y(acc); acc += v;
+      if (j > 0) bot -= 2;
+      const h = bot - top; if (h <= 0.3) return;
+      const isTop = j === segs.length - 1;
+      el('path', {d: topRounded(x, top, bw, h, isTop ? 4 : 0), style: {fill: `var(${se.color})`, opacity: (o.partialLast && i === n - 1) ? 0.5 : 1}}, svg);
+    });
+  }
+  el('line', {x1: M.l, x2: w - M.r, y1: y(0), y2: y(0), style: {stroke: 'var(--axis)', strokeWidth: 1}}, svg);
+  if (o.overlay) {
+    el('path', {d: linePath(cx, o.overlay.values.map(v => v == null ? null : y(v))), style: {fill: 'none', stroke: `var(${o.overlay.color})`, strokeWidth: 2, strokeDasharray: o.overlay.dash || '', strokeLinejoin: 'round', strokeLinecap: 'round'}}, svg);
+  }
+  const every = Math.max(1, Math.ceil(n * (o.labelW || 46) / pw));
+  for (let i = n - 1; i >= 0; i -= every) {
+    const t = el('text', {x: cx(i), y: H - 8, 'text-anchor': 'middle'}, svg); t.textContent = o.labels[i];
+  }
+  const hit = el('rect', {x: M.l, y: M.t, width: pw, height: ph + M.b, style: {fill: 'transparent', cursor: 'crosshair'}}, svg);
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (w / r.width);
+    const i = Math.max(0, Math.min(n - 1, Math.floor((px - M.l) / band)));
+    hl.setAttribute('x', M.l + i * band); hl.style.opacity = 1;
+    showTip(o.tip(i), e.clientX, e.clientY);
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', e => leave(e, () => { hl.style.opacity = 0; hideTip(); }));
+}
+
+/* ---------- line chart with crosshair ---------- */
+function lineChart(host, o){
+  const H = o.height || 210, M = {l: 38, r: 12, t: 12, b: 26};
+  const n = o.n;
+  const vals = [];
+  o.series.forEach(s => s.values.forEach(v => { if (v != null) vals.push(v); }));
+  if (o.band) [o.band.lo, o.band.hi].forEach(a => a.forEach(v => { if (v != null) vals.push(v); }));
+  if (!vals.length) { host.innerHTML = '<div class="empty">No data in this range</div>'; return; }
+  const {svg, w} = frame(host, H);
+  const pw = w - M.l - M.r, ph = H - M.t - M.b;
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (o.zero) lo = 0;
+  const padv = (hi - lo) * 0.1 || 2; if (!o.zero) lo -= padv; hi += padv;
+  const ticks = niceTicks(lo, hi, 4).filter(t => t >= lo - 1e-9 && t <= hi + 1e-9);
+  const y = v => M.t + ph - ((v - lo) / (hi - lo)) * ph;
+  const x = i => M.l + (n <= 1 ? pw / 2 : i / (n - 1) * pw);
+  gridY(svg, ticks, y, M, w, o.yFmt);
+  if (o.band) {
+    let seg = [];
+    const flush = () => {
+      if (seg.length > 1) {
+        const top = seg.map(i => `${x(i).toFixed(1)},${y(o.band.hi[i]).toFixed(1)}`);
+        const bot = seg.slice().reverse().map(i => `${x(i).toFixed(1)},${y(o.band.lo[i]).toFixed(1)}`);
+        el('path', {d: 'M' + top.join('L') + 'L' + bot.join('L') + 'Z', style: {fill: 'var(--band)'}}, svg);
+      }
+      seg = [];
+    };
+    for (let i = 0; i < n; i++) { if (o.band.lo[i] != null && o.band.hi[i] != null) seg.push(i); else flush(); }
+    flush();
+  }
+  const dotR = n > 250 ? 1.4 : n > 120 ? 1.9 : 2.4;
+  o.series.forEach(s => {
+    if (s.kind === 'dots') {
+      s.values.forEach((v, i) => { if (v != null) el('circle', {cx: x(i), cy: y(v), r: dotR, style: {fill: `var(${s.color})`}}, svg); });
+    } else {
+      el('path', {d: linePath(x, s.values.map(v => v == null ? null : y(v))), style: {fill: 'none', stroke: `var(${s.color})`, strokeWidth: 2, strokeDasharray: s.dash || '', strokeLinejoin: 'round', strokeLinecap: 'round'}}, svg);
+      if (s.markers) s.values.forEach((v, i) => { if (v != null) el('circle', {cx: x(i), cy: y(v), r: 4, style: {fill: `var(${s.color})`, stroke: 'var(--surface)', strokeWidth: 2}}, svg); });
+    }
+  });
+  let last = -1e9;
+  for (let i = 0; i < n; i++) {
+    const lab = o.labelAt(i);
+    if (lab && x(i) - last > 44 && x(i) < w - 14) { const t = el('text', {x: x(i), y: H - 8, 'text-anchor': 'middle'}, svg); t.textContent = lab; last = x(i); }
+  }
+  const cross = el('g', {style: {opacity: 0}}, svg);
+  const vl = el('line', {y1: M.t, y2: M.t + ph, style: {stroke: 'var(--axis)', strokeWidth: 1}}, cross);
+  const marks = o.series.map(s => el('circle', {r: 4.5, style: {fill: `var(${s.color})`, stroke: 'var(--surface)', strokeWidth: 2}}, cross));
+  const hit = el('rect', {x: M.l, y: M.t, width: pw, height: ph + M.b, style: {fill: 'transparent', cursor: 'crosshair'}}, svg);
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (w / r.width);
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - M.l) / pw * (n - 1))));
+    vl.setAttribute('x1', x(i)); vl.setAttribute('x2', x(i));
+    o.series.forEach((s, j) => { const v = s.values[i]; marks[j].style.display = v == null ? 'none' : ''; if (v != null) { marks[j].setAttribute('cx', x(i)); marks[j].setAttribute('cy', y(v)); } });
+    cross.style.opacity = 1;
+    showTip(o.tip(i), e.clientX, e.clientY);
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', e => leave(e, () => { cross.style.opacity = 0; hideTip(); }));
+}
+
+/* ---------- chips ---------- */
+function chips(host, opts, initial, onPick){
+  host.innerHTML = '';
+  opts.forEach(([v, label]) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = label; b.setAttribute('aria-pressed', String(v === initial));
+    b.onclick = () => { host.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); onPick(v); };
+    host.appendChild(b);
+  });
+}
+
+/* ---------- header ---------- */
+$('#title').textContent = D.title;
+$('#asof').textContent = `Data as of ${dfmt(D.asOf, {weekday:'short', day:'numeric', month:'short', year:'numeric'})} · built ${D.builtAt}`;
+$('#foot').innerHTML = `${CLOUD ? 'Encrypted with your password' : 'Your data stays on this computer'} · tracking since ${esc(D.since)}`;
+
+/* ---------- theme ---------- */
+(function(){
+  let saved = null;
+  try { saved = localStorage.getItem('gd-theme'); } catch (e) {}
+  if (saved) document.documentElement.dataset.theme = saved;
+  $('#theme').onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const nx = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = nx;
+    try { localStorage.setItem('gd-theme', nx); } catch (e) {}
+  };
+})();
+
+const ON_PC = ['localhost', '127.0.0.1'].includes(location.hostname);
+const UNREACHABLE = CLOUD ? 'There is no internet connection.' : ON_PC
+  ? 'The dashboard program is not running. Open it from the Garmin Dashboard shortcut on your Desktop.'
+  : 'Your computer is not reachable. It may be asleep, or Tailscale may be off on this phone.';
+
+/* ---------- refresh / export buttons (work when served by serve.py) ---------- */
+(function(){
+  const toast = $('#toast');
+  let hideT = null;
+  const say = (html, ms) => {
+    clearTimeout(hideT); toast.innerHTML = html; toast.hidden = false;
+    if (ms) hideT = setTimeout(() => { toast.hidden = true; }, ms);
+  };
+  const close = '<button class="tb ghost" data-close>Close</button>';
+  toast.addEventListener('click', e => { if (e.target.closest('[data-close]')) toast.hidden = true; });
+  const live = location.protocol.startsWith('http');
+  const btns = [$('#btnRefresh'), $('#btnExport')];
+  const ss = (k, v) => { try { if (v === undefined) { const x = sessionStorage.getItem(k); sessionStorage.removeItem(k); return x; } sessionStorage.setItem(k, v); } catch (e) { return null; } };
+
+  async function exportPanel(msg){
+    let text = null;
+    if (CLOUD) text = CLOUD.export || null;
+    else try { const r = await fetch('/coach_export.md', {cache: 'no-store'}); if (r.ok) text = await r.text(); } catch (e) {}
+    if (text == null) { say(`The export could not be loaded.${close}`); return; }
+    const file = new File([text], 'coach_export.md', {type: 'text/plain'});
+    const share = matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [file]});
+    say(`<span>${esc(msg)}</span>
+      ${share ? '<button class="tb" data-share>Share file</button>' : '<a class="tb" data-file download="coach_export.md">Download .md</a>'}
+      <button class="tb" data-copy>Copy text</button>${close}`);
+    const c = toast.querySelector('[data-copy]'), s = toast.querySelector('[data-share]');
+    c.onclick = async () => {
+      try { await navigator.clipboard.writeText(text); c.textContent = 'Copied ✓'; } catch (e) { c.textContent = 'Copy failed'; }
+    };
+    const f = toast.querySelector('[data-file]'); if (f) f.href = URL.createObjectURL(file);
+    if (s) s.onclick = () => navigator.share({files: [file]}).catch(() => {});
+  }
+
+  async function run(kind){
+    if (!live) {
+      say(`Buttons work when the dashboard is opened from the <b>Garmin Dashboard</b> shortcut on your Desktop.${close}`);
+      return;
+    }
+    if (CLOUD && kind === 'export') { exportPanel(`Coach export, data up to ${D.builtAt}.`); return; }
+    const b = kind === 'refresh' ? btns[0] : btns[1];
+    btns.forEach(x => x.disabled = true); b.classList.add('spin');
+    say(kind === 'refresh' ? (CLOUD ? 'Getting new data from Garmin. This takes a minute or two…' : 'Pulling new data from Garmin…') : 'Refreshing and writing the coach export…');
+    try {
+      if (CLOUD) {
+        await cloudDo({type: 'refresh'});
+        ss('gd-after', JSON.stringify({kind, msg: CLOUD.sync.message}));
+        location.reload(); return;
+      }
+      const r = await fetch('/api/' + kind, {method: 'POST', headers: {'X-Dashboard': '1'}});
+      if (r.status === 401) { location.href = '/login'; return; }
+      const j = await r.json().catch(() => ({ok: false, error: 'Your computer did not answer. It may be asleep.'}));
+      if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+      ss('gd-after', JSON.stringify({kind, msg: j.message}));
+      location.reload();
+    } catch (e) {
+      const offline = e instanceof TypeError;
+      say(`⚠ ${esc(offline ? UNREACHABLE : e.message)}${close}`);
+      btns.forEach(x => x.disabled = false); b.classList.remove('spin');
+    }
+  }
+  btns[0].onclick = () => run('refresh');
+  btns[1].onclick = () => run('export');
+
+  const after = ss('gd-after');
+  if (after) {
+    try {
+      const a = JSON.parse(after);
+      if (a.kind === 'export') exportPanel(a.msg); else say(esc(a.msg), 5000);
+    } catch (e) {}
+  }
+})();
+
+/* ---------- app: offline copy, auto-update, alerts ---------- */
+(function(){
+  if (!location.protocol.startsWith('http')) return;
+  const J = {'X-Dashboard': '1', 'Content-Type': 'application/json'};
+  const sw = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+  // the very first visit is not handled by the worker yet, so save the offline copy here
+  sw.then(async r => { if (r) { const c = await caches.open('training-v2'); if (!await c.match('./')) await c.add('./'); } }).catch(() => {});
+  const call = async (url, body) => {
+    if (CLOUD) {
+      if (url === '/api/settings' && !body) return {...CLOUD, local: false};
+      if (url === '/api/logout') return CLOUD.forget();
+      note('Sending to GitHub. This takes a minute or two, keep the app open…');
+      if (url === '/api/settings') return cloudDo({type: 'settings', settings: body});
+      if (url === '/api/push/subscribe') return cloudDo({type: 'subscribe', sub: body});
+      return cloudDo({type: url.split('/').pop(), endpoint: body.endpoint});
+    }
+    let r;
+    try { r = await fetch(url, body ? {method: 'POST', headers: J, body: JSON.stringify(body)} : {cache: 'no-store'}); }
+    catch (e) { throw new Error(UNREACHABLE); }
+    if (r.status === 401) { location.href = '/login'; throw new Error('Please log in.'); }
+    const j = await r.json().catch(() => null);
+    if (!j) throw new Error(UNREACHABLE);
+    if (!j.ok) throw new Error(j.error || 'Something went wrong.');
+    return j;
+  };
+
+  /* Is this page live or a saved copy? Reload when the computer has newer data. */
+  async function check(){
+    const bar = $('#offline');
+    if (CLOUD) {
+      let p = null;
+      try { p = await CLOUD.peek(); } catch (e) {}
+      if (p && p.sync.at > CLOUD.sync.at + 1 && !$('#panel').open && $('#toast').hidden) { location.reload(); return; }
+      const hours = (Date.now() / 1000 - D.builtTs) / 3600;
+      const why = !p ? `<b>Saved copy from ${esc(D.builtAt)}.</b> ${UNREACHABLE}`
+        : CLOUD.sync.ok === false ? '<b>The last Garmin sync failed.</b> This shows the data from before it. It tries again every hour.'
+        : hours > 4 ? `<b>Last updated ${esc(D.builtAt)}.</b> GitHub is running late. Use Refresh to update now.` : '';
+      bar.innerHTML = `<span>${why}</span>`; bar.hidden = !why;
+      return;
+    }
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+      const r = await fetch('/api/status', {cache: 'no-store', signal: ctl.signal});
+      clearTimeout(tm);
+      if (r.status === 401) { location.href = '/login'; return; }
+      const j = await r.json();
+      bar.hidden = true;
+      let tried = null; try { tried = sessionStorage.getItem('gd-built'); } catch (e) {}
+      if (j.built - D.builtTs > 60 && tried !== String(j.built) && !$('#panel').open && $('#toast').hidden) {
+        try { sessionStorage.setItem('gd-built', j.built); } catch (e) { return; }
+        location.reload();
+      }
+    } catch (e) {
+      bar.innerHTML = `<span><b>Saved copy from ${esc(D.builtAt)}.</b> ${UNREACHABLE}</span>`; bar.hidden = false;
+    }
+  }
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(() => { if (!document.hidden) check(); }, 300000);
+
+  /* Alerts panel */
+  const dlg = $('#panel'), note = m => { $('#pNote').textContent = m || ''; };
+  const FIELDS = [
+    ['Send me', [['new_activity', 'New activity'], ['low_recovery', 'Low recovery'], ['weekly_summary', 'Weekly summary (Sunday)'], ['sync_failure', 'Garmin sync failing']]],
+    ['What counts as low recovery', [['signs_needed', 'Warning signs needed'], ['hrv_not_balanced', 'HRV status not balanced'], ['sleep_score_below', 'Sleep score below'], ['sleep_hours_below', 'Hours slept below'], ['resting_hr_above_normal', 'Resting HR above normal by (bpm)'], ['body_battery_peak_below', 'Body Battery peak below']]],
+    ['Timing', [...(CLOUD ? [] : [['sync_minutes', 'Sync with Garmin every (minutes)']]), ['failures_before_alert', 'Failed syncs before an alert'], ['weekly_summary_hour', 'Weekly summary from (hour)'], ['quiet_from_hour', 'Quiet from (hour)'], ['quiet_until_hour', 'Quiet until (hour)']]],
+  ];
+  let key = null;
+  const canPush = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const current = async () => { const r = canPush ? await sw : null; return r ? r.pushManager.getSubscription() : null; };
+
+  async function showDevice(){
+    const sub = await current(), on = !!sub && Notification.permission === 'granted';
+    $('#pOn').hidden = on || !canPush || Notification.permission === 'denied';
+    $('#pTest').hidden = $('#pOff').hidden = !on;
+    $('#pState').textContent = on ? 'Alerts are on for this device.'
+      : !canPush ? (ios ? 'To get alerts on an iPhone, first add this page to your Home Screen (Share, then Add to Home Screen) and open it from there.' : 'This browser does not support alerts.')
+      : Notification.permission === 'denied' ? 'Alerts are blocked for this app. Allow them in your device settings, under Notifications.'
+      : 'Alerts are off for this device.';
+  }
+  async function open(){
+    note(''); dlg.showModal();
+    try {
+      const j = await call('/api/settings'); key = j.key;
+      $('#pForm').innerHTML = FIELDS.map(([h, fs]) => `<h3>${h}</h3>` + fs.map(([k, l]) => {
+        const v = j.settings[k];
+        return `<label class="opt"><span>${l}</span>${typeof v === 'boolean' ? `<input type="checkbox" name="${k}"${v ? ' checked' : ''}>` : `<input type="number" name="${k}" value="${v}" step="${k === 'sleep_hours_below' ? '0.5' : '1'}" inputmode="decimal" required>`}</label>`;
+      }).join('')).join('') + '<div class="prow"><button class="btn main">Save settings</button></div>';
+      $('#pSync').textContent = j.sync.at ? `Last sync ${new Date(j.sync.at * 1000).toLocaleString('en-GB', {weekday: 'short', hour: '2-digit', minute: '2-digit'})}: ${j.sync.message}` : 'No sync yet since the program started.';
+      $('#pPass').hidden = !j.local; $('#pPass').textContent = j.hasPassword ? 'Change password' : 'Set password';
+      $('#pOut').hidden = j.local; if (CLOUD) $('#pOut').textContent = 'Lock and forget this device';
+      await showDevice();
+    } catch (e) { note(e.message); }
+  }
+  const guard = fn => async e => { if (e) e.preventDefault(); note(''); try { await fn(); } catch (x) { note(x.message); } };
+  $('#bell').onclick = open;
+  $('#pClose').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  $('#pForm').onsubmit = guard(async () => {
+    const out = {};
+    new Set($('#pForm').querySelectorAll('input')).forEach(i => { out[i.name] = i.type === 'checkbox' ? i.checked : Number(i.value); });
+    await call('/api/settings', out); note('Settings saved.');
+  });
+  $('#pOn').onclick = guard(async () => {
+    const asked = Notification.requestPermission(); // must be the first thing after the tap on iOS
+    if (await asked !== 'granted') { await showDevice(); return; }
+    const r = await sw; if (!r) throw new Error('The app part did not load. Close and reopen it, then try again.');
+    const sub = await r.pushManager.getSubscription() || await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: bytes(key)});
+    await call('/api/push/subscribe', sub.toJSON()); await showDevice(); note('Alerts are on. Try "Send a test".');
+  });
+  $('#pTest').onclick = guard(async () => { const s = await current(); await call('/api/push/test', {endpoint: s && s.endpoint}); note(CLOUD ? 'Sent. Check for the alert.' : 'Sent. It should arrive within a few seconds.'); });
+  const off = async () => { const s = await current(); if (s) { await call('/api/push/unsubscribe', {endpoint: s.endpoint}); await s.unsubscribe(); } };
+  $('#pOff').onclick = guard(async () => { await off(); await showDevice(); note('Alerts are off for this device.'); });
+  $('#pOut').onclick = guard(async () => {
+    await off(); await call('/api/logout', {});
+    if ('caches' in window) for (const k of await caches.keys()) await (await caches.open(k)).delete('./');
+    location.href = CLOUD ? './' : '/login';
+  });
+})();
+
+/* ---------- hero: race ---------- */
+function renderRace(){
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  const rd = new Date(D.race.date + 'T00:00:00');
+  const days = Math.round((rd - t0) / 864e5);
+  const wk = Math.floor(days / 7), dd = days % 7;
+  let goal = '';
+  if (D.goal) {
+    const gd = new Date(D.goal.date + 'T00:00:00');
+    const months = Math.max(0, (gd.getFullYear() - t0.getFullYear()) * 12 + gd.getMonth() - t0.getMonth());
+    const T = D.totals;
+    goal = `<span class="pill">Next: <b>${esc(D.goal.name)}</b> ${esc(D.goal.label || '')} · ~${months} months</span>
+            <span class="pill">Logged so far: <b>${T.Swim}</b> swim${T.Swim === 1 ? '' : 's'} · <b>${T.Bike}</b> ride${T.Bike === 1 ? '' : 's'} · <b>${T.Run}</b> run${T.Run === 1 ? '' : 's'}</span>`;
+  }
+  const prev = D.prevRace ? `<span class="pill">Marathon #1: <b>${esc(D.prevRace.time)}</b> · ${esc(D.prevRace.d)}</span>` : '';
+  $('#race').innerHTML = `
+    <svg class="ridge" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="470" cy="58" r="26" style="fill:var(--sun)"/>
+      <path d="M0 120V84L60 58L110 76L180 30L240 70L300 46L360 80L430 40L500 72L560 52L600 66V120Z" style="fill:var(--ridge-1)"/>
+      <path d="M0 120V100L80 82L150 96L230 70L310 94L390 76L470 98L540 84L600 92V120Z" style="fill:var(--ridge-2)"/>
+    </svg>
+    <div class="eyebrow">Next race · ${esc(D.race.name)}</div>
+    <div class="row"><div class="big">${days >= 0 ? days : '✓'}<small>${days > 1 ? 'days to go' : days === 1 ? 'day to go' : days === 0 ? 'race day!' : 'race done'}</small></div></div>
+    <div class="sub meta">${rd.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'})}${days > 0 ? ` · ${wk} weeks ${dd} days` : ''}</div>
+    <div class="foot">${prev}${goal}</div>`;
+}
+
+/* ---------- hero: this week ---------- */
+function renderWeek(){
+  const cw = W[NW - 1], ws = cw.s;
+  const prior = W.slice(Math.max(0, NW - 5), NW - 1);
+  const avg4 = mean(prior.map(w => w.sp.Run.km)) || 0;
+  const run = cw.sp.Run.km;
+  const diff = avg4 ? (run - avg4) / avg4 * 100 : 0;
+  const byDay = Object.fromEntries(D.days.map(d => [d.d, d]));
+  const maxDay = Math.max(10, ...Array.from({length: 7}, (_, i) => (byDay[addDays(ws, i)] || {}).run || 0));
+  let strip = '';
+  for (let i = 0; i < 7; i++) {
+    const iso = addDays(ws, i), d = byDay[iso] || {run: 0, ss: []};
+    const fut = iso > D.asOf, today = iso === D.asOf;
+    const others = (d.ss || []).filter(s => s !== 'Run');
+    const title = `${dfmt(iso, {weekday:'short', day:'numeric', month:'short'})}: ${d.run ? km1(d.run) + ' km run' : 'no run'}${others.length ? ' · ' + others.map(s => SPL[s]).join(', ') : ''}`;
+    strip += `<div class="day${fut ? ' future' : ''}${today ? ' today' : ''}" title="${esc(title)}">
+      <div class="col"><i style="height:${d.run ? Math.max(6, d.run / maxDay * 100) : 0}%"></i></div>
+      <div class="dots">${others.slice(0, 3).map(s => `<b style="background:var(${SPV[s]})"></b>`).join('')}</div>
+      <div class="lbl">${dt(iso).toLocaleDateString('en-GB', {weekday:'narrow'})}</div></div>`;
+  }
+  const sess = SP.filter(s => cw.sp[s[0]].n).map(s => s[0] === 'Run' ? plural(cw.sp.Run.n, 'run') : `${cw.sp[s[0]].n}× ${s[1].toLowerCase()}`).join(' · ') || 'No sessions yet';
+  const totSec = SP.reduce((a, s) => a + cw.sp[s[0]].sec, 0);
+  $('#week').innerHTML = `
+    <div class="eyebrow">This week · ${dfmt(ws)} – ${dfmt(addDays(ws, 6))}</div>
+    <div class="row" style="display:flex;align-items:flex-end;gap:10px;margin-top:10px"><div class="big">${km1(run)}<small>km run</small></div></div>
+    <div class="delta" style="margin-top:8px"><span>${arrow(diff)}</span>${avg4 ? `${diff >= 0 ? '+' : ''}${diff.toFixed(0)}% vs 4-week avg (${km1(avg4)} km)` : 'No recent weeks to compare'}${D.weekPartial ? ' · week in progress' : ''}</div>
+    <div class="strip">${strip}</div>
+    <div class="sub" style="margin-top:12px">${esc(sess)} · ${hm(totSec)} total</div>`;
+}
+
+/* ---------- hero: progress vs last build ---------- */
+function renderProg(){
+  const p = D.progress, b = D.build;
+  const cw = W[NW - 1], done = W.slice(Math.max(0, NW - 5), NW - 1);
+  const longNow = Math.max(0, ...done.map(w => w.long), cw.long);
+  if (!p) {
+    $('#prog').innerHTML = `<div class="eyebrow">Progress</div><div class="mid" style="margin-top:12px">${km1(mean(done.map(w => w.sp.Run.km)) || 0)} km/wk</div><div class="sub">4-week average · longest recent run ${km1(longNow)} km</div>`;
+    return;
+  }
+  const d = p.thenAvg ? (p.nowAvg - p.thenAvg) / p.thenAvg * 100 : 0;
+  $('#prog').innerHTML = `
+    <div class="eyebrow">Progress · ${b.kNow} weeks out</div>
+    <div class="mid" style="margin-top:12px">${d >= 0 ? '+' : ''}${d.toFixed(0)}%</div>
+    <div class="sub">weekly running volume vs the same point before marathon #1</div>
+    <div class="kv">
+      <div class="h"></div><div class="h" style="text-align:right">Now</div><div class="h" style="text-align:right">Last build</div>
+      <div>4-week avg</div><div class="n">${km1(p.nowAvg)} km</div><div class="n then">${km1(p.thenAvg)} km</div>
+      <div>Longest run, 4 wks</div><div class="n">${km1(p.nowLong)} km</div><div class="n then">${km1(p.thenLong)} km</div>
+      <div>Peak week, last build</div><div class="n"></div><div class="n then">${km1(Math.max(0, ...(b.prev || []).filter(v => v != null)))} km</div>
+    </div>
+    <div class="sub" style="margin-top:12px">Add your training plan to compare against it here.</div>`;
+}
+
+/* ---------- week in detail (training + health) ---------- */
+const BYDAY = Object.fromEntries(D.days.map(d => [d.d, d]));
+let wkIdx = NW - 1;
+function weekDays(i){ return Array.from({length: 7}, (_, k) => addDays(W[i].s, k)); }
+function weekHealth(i){
+  const ds = weekDays(i).filter(x => x <= D.asOf).map(x => BYDAY[x]).filter(Boolean);
+  const m = k => mean(ds.map(d => d[k]));
+  return {sl: m('sl'), slS: m('slS'), rhr: m('rhr'), hrv: m('hrv'), bb: m('bbMax'), st: m('stress'),
+          steps: m('steps'), im: ds.reduce((a, d) => a + (d.im || 0), 0), n: ds.length,
+          hrvS: (ds.slice().reverse().find(d => d.hrvS) || {}).hrvS};
+}
+function renderWeekDetail(){
+  const i = wkIdx, w = W[i], cur = i === NW - 1;
+  const prior = W.slice(Math.max(0, i - 4), i);
+  $('#wkdTitle').textContent = cur ? 'This week' : `Week of ${dfmt(w.s)}`;
+  $('#wkdSub').textContent = `${dfmt(w.s, {weekday:'short', day:'numeric', month:'short'})} – ${dfmt(addDays(w.s, 6), {weekday:'short', day:'numeric', month:'short'})}` + (cur && D.weekPartial ? ' · in progress' : '') + ' · compared with the 4 weeks before';
+  $('#wkPrev').disabled = i === 0; $('#wkNext').disabled = cur; $('#wkNow').disabled = cur;
+
+  const cmp = (v, base, fmt, unit) => {
+    if (v == null || base == null) return '';
+    const d = v - base;
+    return `${arrow(d)} ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))}${unit} vs ${fmt(base)}${unit}`;
+  };
+  const tile = (l, v, unit, d) => `<div class="tile"><div class="l">${l}</div><div class="v">${v}${unit ? `<small>${unit}</small>` : ''}</div><div class="d">${d || '&nbsp;'}</div></div>`;
+  const f0 = x => x.toFixed(0), f1 = x => x.toFixed(1);
+
+  // training
+  const totSec = w2 => SP.reduce((a, s) => a + w2.sp[s[0]].sec, 0);
+  const sess = w2 => SP.reduce((a, s) => a + w2.sp[s[0]].n, 0);
+  const pm = fn => prior.length ? mean(prior.map(fn)) : null;
+  const zt = w.z.reduce((a, b) => a + b, 0), easy = zt ? (w.z[0] + w.z[1]) / zt * 100 : null;
+  const pz = prior.map(p => { const t = p.z.reduce((a, b) => a + b, 0); return t ? (p.z[0] + p.z[1]) / t * 100 : null; });
+  const mix = SP.filter(s => w.sp[s[0]].n).map(s => `${w.sp[s[0]].n} ${s[0] === 'Run' ? 'run' : s[1].toLowerCase()}`).join(' · ');
+  $('#wkdTrain').innerHTML = [
+    tile('Run distance', km1(w.sp.Run.km), 'km', cmp(w.sp.Run.km, pm(p => p.sp.Run.km), f1, '')),
+    tile('Training time', hm(totSec(w)), '', cmp(totSec(w) / 3600, pm(p => totSec(p) / 3600), f1, 'h')),
+    tile('Sessions', sess(w), '', mix || 'none yet'),
+    tile('Training load', f0(w.load), '', cmp(w.load, pm(p => p.load), f0, '')),
+    tile('Long run', w.long ? km1(w.long) : '–', w.long ? 'km' : '', cmp(w.long || null, pm(p => p.long), f1, '')),
+    tile('Easy (Z1–2)', easy == null ? '–' : f0(easy), easy == null ? '' : '%', cmp(easy, mean(pz), f0, '%')),
+  ].join('');
+
+  // health
+  const h = weekHealth(i), ph = prior.map((_, k) => weekHealth(i - prior.length + k));
+  const pa = k => mean(ph.map(x => x[k]));
+  const hrvState = h.hrvS ? esc(h.hrvS.toLowerCase().replace(/_/g, ' ')) : '';
+  $('#wkdHealth').innerHTML = [
+    tile('Sleep / night', h.sl ? hm(h.sl * 3600) : '–', '', cmp(h.sl, pa('sl'), x => hm(x * 3600), '')),
+    tile('Sleep score', h.slS ? f0(h.slS) : '–', '', cmp(h.slS, pa('slS'), f0, '')),
+    tile('Resting HR', h.rhr ? f0(h.rhr) : '–', h.rhr ? 'bpm' : '', cmp(h.rhr, pa('rhr'), f1, '')),
+    tile('HRV', h.hrv ? f0(h.hrv) : '–', h.hrv ? 'ms' : '', [hrvState, cmp(h.hrv, pa('hrv'), f0, '')].filter(Boolean).join(' · ')),
+    tile('Body Battery peak', h.bb ? f0(h.bb) : '–', '', cmp(h.bb, pa('bb'), f0, '')),
+    tile('Stress', h.st != null && h.st >= 0 ? f0(h.st) : '–', '', cmp(h.st, pa('st'), f0, '')),
+    tile('Steps / day', h.steps ? Math.round(h.steps).toLocaleString('en-US') : '–', '', cmp(h.steps, pa('steps'), x => Math.round(x).toLocaleString('en-US'), '')),
+    tile('Intensity minutes', h.n ? h.im : '–', h.n ? '/ 150' : '', cmp(h.n ? h.im : null, pa('im'), f0, '')),
+  ].join('');
+
+  // day-by-day table
+  const days = weekDays(i);
+  const cls = iso => [iso === D.asOf ? 'today' : '', iso > D.asOf ? 'fut' : ''].join(' ');
+  let t = '<thead><tr><th></th>' + days.map(iso => `<th class="${cls(iso)}">${dt(iso).toLocaleDateString('en-GB', {weekday: 'short'})}<b>${dt(iso).getDate()}</b></th>`).join('') + '</tr></thead><tbody>';
+  const rows = [];
+  const row = (label, fn) => {
+    rows.push([label, fn]);
+    t += `<tr><th>${label}</th>` + days.map(iso => {
+      const d = BYDAY[iso];
+      if (iso > D.asOf) return `<td class="${cls(iso)}"></td>`;
+      const v = d ? fn(d) : null;
+      return `<td class="${cls(iso)}">${v == null || v === '' ? '<span class="na">–</span>' : v}</td>`;
+    }).join('') + '</tr>';
+  };
+  row('Sessions', d => !d.acts.length ? '<span class="na">rest</span>' : `<div class="sess">${d.acts.map(a => {
+      const dist = a.km > 0.05 && DIST.has(a.s);
+      const tipTxt = `${a.t} · ${a.ty.replace(/_/g, ' ')} · ${dist ? km1(a.km) + ' km · ' : ''}${hm(a.sec)}${a.hr ? ' · ' + a.hr + ' bpm' : ''}${a.load ? ' · load ' + a.load : ''}${a.s === 'Run' && dist ? ' · ' + pace(a.sec, a.km) : ''}`;
+      return `<a href="${garmin(a.id)}" target="_blank" rel="noopener" title="${esc(tipTxt)}"><i style="background:var(${SPV[a.s]})"></i>${dist ? km1(a.km) + ' km' : hm(a.sec)}</a>`;
+    }).join('')}</div>`);
+  row('Training load', d => d.load ? Math.round(d.load) : '');
+  row('Sleep', d => d.sl ? `${hm(d.sl * 3600)}${d.bed ? `<span class="s2">${d.bed}–${d.wake}</span>` : ''}` : null);
+  row('Sleep score', d => d.slS);
+  row('Resting HR', d => d.rhr);
+  row('HRV (ms)', d => d.hrv ? `${d.hrv}${d.hrvS ? `<span class="s2">${esc(d.hrvS.toLowerCase().replace(/_/g, ' '))}</span>` : ''}` : null);
+  row('Body Battery', d => d.bbMax != null ? `${d.bbMax}<span class="s2">low ${d.bbMin ?? '–'}</span>` : null);
+  row('Stress avg', d => d.stress != null && d.stress >= 0 ? d.stress : null);
+  row('Steps', d => d.steps ? d.steps.toLocaleString('en-US') : null);
+  row('Intensity min', d => d.im || null);
+  $('#wkdTable').innerHTML = t + '</tbody>';
+  // phones get one card per day, newest first, instead of a wide table
+  $('#wkdCards').innerHTML = days.filter(iso => iso <= D.asOf).reverse().map(iso => {
+    const d = BYDAY[iso] || {acts: []};
+    const ses = d.acts.map(a => {
+      const dist = a.km > 0.05 && DIST.has(a.s);
+      const more = [dist ? hm(a.sec) : '', a.s === 'Run' && dist ? pace(a.sec, a.km) : '', a.hr ? a.hr + ' bpm' : ''].filter(Boolean).join(' · ');
+      return `<a class="ses" href="${garmin(a.id)}" target="_blank" rel="noopener"><i style="background:var(${SPV[a.s]})"></i><b>${esc(SPL[a.s])} ${dist ? km1(a.km) + ' km' : hm(a.sec)}</b><span>${more}</span></a>`;
+    }).join('');
+    const facts = rows.slice(1).map(([label, fn]) => { const v = fn(d); return v == null || v === '' ? '' : `<div><dt>${label}</dt><dd>${v}</dd></div>`; }).join('');
+    return `<div class="dayc${iso === D.asOf ? ' today' : ''}"><h4>${iso === D.asOf ? 'Today · ' : ''}${dfmt(iso, {weekday: 'long', day: 'numeric', month: 'short'})}</h4>${ses || '<div class="rest">No session</div>'}${facts ? `<dl>${facts}</dl>` : ''}</div>`;
+  }).join('');
+  // on narrow screens, start the table scrolled so today (or the last day) is in view
+  const sc = $('#wkdTable').parentElement, th = $('#wkdTable thead th.today') || $('#wkdTable thead th:last-child');
+  sc.scrollLeft = 0;
+  if (th && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, th.offsetLeft + th.offsetWidth - sc.clientWidth + 8);
+}
+$('#wkPrev').onclick = () => { if (wkIdx > 0) { wkIdx--; renderWeekDetail(); } };
+$('#wkNext').onclick = () => { if (wkIdx < NW - 1) { wkIdx++; renderWeekDetail(); } };
+$('#wkNow').onclick = () => { wkIdx = NW - 1; renderWeekDetail(); };
+
+/* ---------- weekly distance ---------- */
+let wkRange = 26;
+function renderWeekly(){
+  const n = wkRange === 'all' ? NW : Math.min(NW, wkRange), off = NW - n;
+  const ws = W.slice(off);
+  const avg = ws.map((w, j) => {
+    const i = off + j;
+    if (D.weekPartial && i === NW - 1) return null;
+    const a = W.slice(Math.max(0, i - 3), i + 1).map(x => x.sp.Run.km);
+    return a.length >= 2 ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  });
+  barChart($('#wkChart'), {
+    labels: ws.map(w => dfmt(w.s)), series: [{color: '--s-run', values: ws.map(w => w.sp.Run.km)}],
+    overlay: {values: avg, color: '--ink-2', dash: '4 4'}, partialLast: D.weekPartial, height: 250, minMax: 10,
+    tip: i => {
+      const w = ws[i], r = w.sp.Run, cur = off + i === NW - 1 && D.weekPartial;
+      return `<b>Week of ${dfmt(w.s)}${cur ? ' (so far)' : ''}</b><br>${km1(r.km)} km · ${plural(r.n, 'run')} · ${hm(r.sec)}` +
+        (r.n ? `<br>Long run ${km1(w.long)} km · avg ${pace(r.sec, r.km)}` : '') +
+        (avg[i] != null ? `<br><span style="opacity:.75">4-week avg ${km1(avg[i])} km</span>` : '');
+    }
+  });
+  const done = W.slice(Math.max(0, NW - 5), NW - 1).map(w => w.sp.Run.km);
+  const best = Math.max(...W.map(w => w.sp.Run.km));
+  $('#wkStat').innerHTML = `<div class="v">${km1(mean(done) || 0)}<small>km/wk</small></div><div class="s">4-week avg · best ${km1(best)}</div>`;
+}
+
+/* ---------- build comparison ---------- */
+function renderBuild(){
+  const b = D.build, K = b.K, n = K + 1;
+  const series = [];
+  if (b.prev) series.push({name: `Last build (to ${b.prevLabel})`, color: '--ink-2', dash: '5 4', values: b.prev, markers: false});
+  series.push({name: 'This build', color: '--s-run', values: b.cur, markers: true});
+  $('#bdLegend').innerHTML = (b.prev ? `<span><i class="dash"></i>Last build · to ${esc(b.prevLabel)}</span>` : '') + `<span><i class="line" style="background:var(--s-run)"></i>This build · to ${dfmt(D.race.date, {month:'short', year:'numeric'})}</span>`;
+  if (b.kNow > K) { $('#bdChart').innerHTML = `<div class="empty">This chart fills in from ${K} weeks before race day.</div>`; return; }
+  lineChart($('#bdChart'), {
+    n, series, zero: true, height: 250,
+    labelAt: i => { const k = K - i; return k === 0 ? 'Race' : (k % 4 === 0 ? `−${k}w` : null); },
+    tip: i => {
+      const k = K - i;
+      let h = `<b>${k === 0 ? 'Race week' : k + ' weeks out'}</b>`;
+      if (b.prev) h += `<br>Last build: ${b.prev[i] == null ? '–' : km1(b.prev[i]) + ' km'}`;
+      h += `<br>This build: ${b.cur[i] == null ? (k < b.kNow ? 'ahead' : '–') : km1(b.cur[i]) + ' km' + (k === b.kNow && D.weekPartial ? ' (so far)' : '')}`;
+      return h;
+    }
+  });
+}
+
+/* ---------- this week vs recent ---------- */
+function renderCompare(){
+  const cw = W[NW - 1], lw = W[NW - 2], prior = W.slice(Math.max(0, NW - 5), NW - 1);
+  $('#cmpQ').textContent = `This week (${dfmt(cw.s)}–${dfmt(addDays(cw.s, 6))})${D.weekPartial ? ', so far' : ''}, last week and the 4 weeks before`;
+  const avgSp = k => ({km: mean(prior.map(w => w.sp[k].km)) || 0, sec: mean(prior.map(w => w.sp[k].sec)) || 0, n: mean(prior.map(w => w.sp[k].n)) || 0});
+  const cell = (s, k, cls) => {
+    const dist = DIST.has(k) && s.km > 0.05;
+    const nTxt = Number.isInteger(s.n) ? s.n : s.n.toFixed(1);
+    if (!s.n && !s.sec) return `<td class="${cls || ''}"><span class="muted">–</span></td>`;
+    return `<td class="${cls || ''}"><span class="p">${dist ? km1(s.km) + ' km' : hm(s.sec)}</span><span class="s2">${dist ? hm(s.sec) + ' · ' : ''}${nTxt}×</span></td>`;
+  };
+  const used = SP.filter(s => W.slice(-8).some(w => w.sp[s[0]].n));
+  let h = `<thead><tr><th>Sport</th><th>This week</th><th>Last week</th><th>4-wk avg</th></tr></thead><tbody>`;
+  used.forEach(s => {
+    const k = s[0];
+    h += `<tr><td><span class="sw" style="background:var(${s[2]})"></span>${esc(s[1])}</td>${cell(cw.sp[k], k, 'now')}${lw ? cell(lw.sp[k], k) : '<td>–</td>'}${cell(avgSp(k), k)}</tr>`;
+  });
+  const tot = w => SP.reduce((a, s) => a + w.sp[s[0]].sec, 0);
+  h += `<tr><td>Total time</td><td class="now"><span class="p">${hm(tot(cw))}</span></td><td><span class="p">${lw ? hm(tot(lw)) : '–'}</span></td><td><span class="p">${hm(mean(prior.map(tot)) || 0)}</span></td></tr></tbody>`;
+  $('#cmp').innerHTML = h;
+
+  // zones
+  const z = D.zones.sec, zt = z.reduce((a, b) => a + b, 0), f = D.zones.floors;
+  if (!zt) { $('#zones').innerHTML = ''; $('#zlab').innerHTML = '<div class="muted" style="grid-column:1/-1">No heart-rate data in the last 28 days</div>'; return; }
+  const rng = i => f[i] ? `${f[i]}–${f[i + 1] ? f[i + 1] - 1 : ''} bpm` : '';
+  $('#zones').innerHTML = z.map((s, i) => `<div data-i="${i}" style="flex:${s || 0.0001};background:var(--z${i + 1})"></div>`).join('');
+  $('#zones').querySelectorAll('div').forEach(d => {
+    const i = +d.dataset.i;
+    const mv = e => showTip(`<b>Zone ${i + 1}</b> ${rng(i)}<br>${hm(z[i])} · ${(z[i] / zt * 100).toFixed(0)}% of time`, e.clientX, e.clientY);
+    d.addEventListener('pointermove', mv); d.addEventListener('pointerdown', mv); d.addEventListener('pointerleave', e => leave(e, hideTip));
+  });
+  $('#zlab').innerHTML = z.map((s, i) => `<div><b>Z${i + 1} · ${(s / zt * 100).toFixed(0)}%</b>${hm(s)}</div>`).join('');
+  const easy = (z[0] + z[1]) / zt * 100;
+  $('#zStat').innerHTML = `<div class="v">${easy.toFixed(0)}<small>%</small></div><div class="s">easy (Z1–2)</div>`;
+}
+
+/* ---------- hours by sport ---------- */
+function renderHours(){
+  const n = Math.min(16, NW), ws = W.slice(NW - n);
+  const used = SP.filter(s => ws.some(w => w.sp[s[0]].n));
+  $('#hrsLegend').innerHTML = used.map(s => `<span><i style="background:var(${s[2]})"></i>${esc(s[1])}</span>`).join('');
+  barChart($('#hrsChart'), {
+    labels: ws.map(w => dfmt(w.s)), height: 300, minMax: 2, yFmt: v => v + 'h',
+    series: used.map(s => ({color: s[2], values: ws.map(w => w.sp[s[0]].sec / 3600)})),
+    partialLast: D.weekPartial,
+    tip: i => {
+      const w = ws[i], cur = i === n - 1 && D.weekPartial;
+      const tot = used.reduce((a, s) => a + w.sp[s[0]].sec, 0);
+      return `<b>Week of ${dfmt(w.s)}${cur ? ' (so far)' : ''} · ${hm(tot)}</b>` + used.slice().reverse().filter(s => w.sp[s[0]].n).map(s =>
+        `<br><span class="sw" style="background:var(${s[2]})"></span>${esc(s[1])}: ${hm(w.sp[s[0]].sec)} · ${w.sp[s[0]].n}×${w.sp[s[0]].km > 0.05 && DIST.has(s[0]) ? ' · ' + km1(w.sp[s[0]].km) + ' km' : ''}`).join('');
+    }
+  });
+}
+
+/* ---------- trends ---------- */
+let trRange = 180;
+const lastN = (key, n) => mean(D.days.slice(-n).map(d => d[key]));
+function statusTag(kind, text){
+  const c = {good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)'}[kind];
+  const ic = {good: '●', warn: '▲', bad: '◆'}[kind];
+  return `<div class="status" style="color:${c}"><span class="ic">${ic}</span><span style="color:var(--ink-2)">${text}</span></div>`;
+}
+function renderTrends(){
+  const n = trRange === 'all' ? D.days.length : Math.min(D.days.length, trRange);
+  const ds = D.days.slice(D.days.length - n);
+  const labelAt = i => {
+    const d = ds[i].d;
+    if (d.slice(8) !== '01') return null;
+    return d.slice(5, 7) === '01' ? d.slice(0, 4) : dfmt(d, {month: 'short'});
+  };
+  const day = i => dfmt(ds[i].d, {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+
+  // load
+  lineChart($('#ldChart'), {
+    n, labelAt, zero: true,
+    series: [{color: '--accent', values: ds.map(d => d.acute)}, {color: '--ink-2', dash: '4 4', values: ds.map(d => d.chronic)}],
+    tip: i => `<b>${day(i)}</b><br>Acute (7 days): ${ds[i].acute}<br>Chronic (weekly avg): ${ds[i].chronic == null ? '–' : ds[i].chronic}` + (ds[i].load ? `<br>That day: ${ds[i].load.toFixed(0)}` : '')
+  });
+  const L = D.days[D.days.length - 1];
+  if (L.chronic) {
+    const r = L.acute / L.chronic;
+    const st = r > 1.5 ? ['bad', 'Spike – injury risk, ease off'] : r > 1.3 ? ['warn', 'Ramping fast'] : r >= 0.8 ? ['good', 'Building steadily'] : ['warn', 'Lighter than usual'];
+    $('#ldStat').innerHTML = `<div class="v">${r.toFixed(2)}<small>ratio</small></div>${statusTag(st[0], st[1])}`;
+  }
+
+  // resting HR
+  lineChart($('#rhChart'), {
+    n, labelAt, yFmt: v => Math.round(v),
+    series: [{kind: 'dots', color: '--accent-soft', values: ds.map(d => d.rhr)}, {color: '--accent', values: ds.map(d => d.rhr7)}],
+    tip: i => `<b>${day(i)}</b><br>Resting HR: ${ds[i].rhr == null ? '–' : ds[i].rhr + ' bpm'}<br>7-day avg: ${ds[i].rhr7 == null ? '–' : ds[i].rhr7 + ' bpm'}`
+  });
+  const r7 = lastN('rhr', 7), r30 = mean(D.days.slice(-37, -7).map(d => d.rhr));
+  if (r7) $('#rhStat').innerHTML = `<div class="v">${r7.toFixed(0)}<small>bpm</small></div><div class="s">7-day avg${r30 ? ` · ${arrow(r7 - r30)} ${Math.abs(r7 - r30).toFixed(1)} vs prior 30 days` : ''}</div>`;
+
+  // HRV
+  lineChart($('#hvChart'), {
+    n, labelAt, yFmt: v => Math.round(v),
+    band: {lo: ds.map(d => d.hrvLo), hi: ds.map(d => d.hrvHi)},
+    series: [{kind: 'dots', color: '--accent-soft', values: ds.map(d => d.hrv)}, {color: '--accent', values: ds.map(d => d.hrvW)}],
+    tip: i => { const d = ds[i]; return `<b>${day(i)}</b><br>Overnight HRV: ${d.hrv == null ? '–' : d.hrv + ' ms'}<br>7-day avg: ${d.hrvW == null ? '–' : d.hrvW + ' ms'}` + (d.hrvLo ? `<br>Baseline ${d.hrvLo}–${d.hrvHi} ms` : '') + (d.hrvS ? `<br>Status: ${esc(d.hrvS.toLowerCase().replace(/_/g, ' '))}` : ''); }
+  });
+  const lh = D.days.slice().reverse().find(d => d.hrvW);
+  if (lh) {
+    const s = (lh.hrvS || '').toUpperCase();
+    const st = s === 'BALANCED' ? ['good', 'Balanced'] : s === 'UNBALANCED' ? ['warn', 'Unbalanced'] : s === 'LOW' || s === 'POOR' ? ['bad', s === 'LOW' ? 'Low' : 'Poor'] : null;
+    $('#hvStat').innerHTML = `<div class="v">${lh.hrvW}<small>ms</small></div>${st ? statusTag(st[0], st[1]) : '<div class="s">7-day avg</div>'}`;
+  }
+
+  // sleep
+  barChart($('#slChart'), {
+    labels: ds.map(d => dfmt(d.d)), labelW: 60, height: 210, minMax: 8, yFmt: v => v + 'h', maxBar: 10,
+    series: [{color: '--accent-soft', values: ds.map(d => d.sl || 0)}],
+    overlay: {values: ds.map(d => d.sl7), color: '--ink-2', dash: '4 4'},
+    tip: i => { const d = ds[i]; if (!d.sl) return `<b>${day(i)}</b><br>No sleep recorded`;
+      return `<b>Night to ${day(i)}</b><br>${hm(d.sl * 3600)} asleep${d.slS ? ` · score ${d.slS}` : ''}<br>Deep ${hm(d.deep * 3600)} · REM ${hm(d.rem * 3600)}<br>Light ${hm(d.light * 3600)} · Awake ${hm(d.awake * 3600)}` + (d.sl7 ? `<br><span style="opacity:.75">7-day avg ${hm(d.sl7 * 3600)}</span>` : ''); }
+  });
+  const s7 = lastN('sl', 7), sc7 = lastN('slS', 7);
+  if (s7) $('#slStat').innerHTML = `<div class="v">${hm(s7 * 3600)}</div><div class="s">7-night avg${sc7 ? ` · score ${sc7.toFixed(0)}` : ''}</div>`;
+}
+
+/* ---------- records & latest ---------- */
+function renderRecords(){
+  $('#recSub').textContent = `Since ${D.since}. Select a record to open the activity.` + (D.fitness ? ` Garmin fitness age: ${D.fitness.age}${D.fitness.real ? ` (actual ${D.fitness.real})` : ''}.` : '');
+  $('#records').innerHTML = D.records.map(r => {
+    const inner = `<div class="l">${esc(r.label)}</div><div class="v">${esc(r.v)}</div><div class="x">${esc([r.sub, r.d].filter(Boolean).join(' · '))}</div>`;
+    return `<div class="card rec">${r.id ? `<a href="${garmin(r.id)}" target="_blank" rel="noopener">${inner}</a>` : inner}</div>`;
+  }).join('');
+  $('#latest').innerHTML = D.latest.map(a => {
+    const dist = a.km > 0.05 && (DIST.has(a.sport) || a.km >= 2);
+    return `<a href="${garmin(a.id)}" target="_blank" rel="noopener">
+      <span class="sw" style="background:var(${SPV[a.sport]});width:10px;height:10px"></span>
+      <span style="min-width:0"><div class="nm">${esc(a.name)}</div><div class="dt">${dfmt(a.d, {weekday:'short', day:'numeric', month:'short'})} · ${a.t} · ${esc(a.type.replace(/_/g, ' '))}</div></span>
+      <span class="r">${dist ? km1(a.km) + ' km' : hm(a.sec)}<span>${dist ? hm(a.sec) + (a.sport === 'Run' ? ' · ' + pace(a.sec, a.km) : '') : ''}${a.hr ? (dist ? ' · ' : '') + a.hr + ' bpm' : ''}</span></span></a>`;
+  }).join('');
+}
+
+/* ---------- boot ---------- */
+chips($('#wkChips'), [[12, '12 wk'], [26, '26 wk'], ['all', 'All']], wkRange, v => { wkRange = v; renderWeekly(); });
+chips($('#trChips'), [[90, '3 mo'], [180, '6 mo'], [365, '1 yr'], ['all', 'All']], trRange, v => { trRange = v; renderTrends(); });
+renderRace(); renderWeek(); renderProg(); renderWeekDetail(); renderCompare(); renderRecords();
+const charts = () => { renderWeekly(); renderBuild(); renderHours(); renderTrends(); };
+charts();
+let lastW = innerWidth, t = null;
+addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(t); t = setTimeout(charts, 120); });
+})();
+</script>
+</body>
+</html>

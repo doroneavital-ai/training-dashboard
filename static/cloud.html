@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Dashboard</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0d0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0d0d0c;color:#f0efec;color-scheme:dark;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:340px}
+img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+h1{font-size:24px;letter-spacing:-.02em;margin:18px 0 4px}
+p{margin:0 0 18px;color:#c3c2b7;font-size:15px}
+label{display:block;font-size:13px;font-weight:600;color:#c3c2b7;margin:12px 0 6px}
+input,button{width:100%;height:50px;border-radius:12px;font:inherit}
+input{border:1px solid #3d3d3a;background:#1a1a19;color:inherit;padding:0 14px}
+input:focus-visible,button:focus-visible{outline:2px solid #8fb573;outline-offset:2px}
+button{margin-top:16px;border:0;background:#f0efec;color:#0b0b0b;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5}
+#msg{min-height:24px;margin:14px 0 0;color:#e66767}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="icon-192.png" alt="">
+  <h1 id="h">Opening…</h1>
+  <p id="lead" hidden>Enter your dashboard password. It unlocks your data on this device.</p>
+  <form id="f" hidden>
+    <input type="text" name="username" autocomplete="username" value="dashboard" hidden>
+    <label for="p">Password</label>
+    <input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <button id="go">Unlock</button>
+  </form>
+  <div id="msg" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const enc = s => new TextEncoder().encode(s);
+  const FILE = 'dashboard.enc', STORE = 'training-data';
+
+  /* the key is kept on this device in a form that scripts can use but not read out */
+  const db = (mode, act) => new Promise((ok, no) => {
+    const o = indexedDB.open('training', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('kv');
+    o.onerror = () => no(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('kv', mode), r = act(t.objectStore('kv'));
+      t.oncomplete = () => { o.result.close(); ok(r.result); };
+      t.onerror = () => no(t.error);
+    };
+  });
+  const makeKey = async pw => {
+    const base = await crypto.subtle.importKey('raw', enc(pw.replace(/[\s-]/g, '').toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: enc('__SALT__'), iterations: __ROUNDS__},
+      base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  };
+
+  async function download(){
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(FILE + '?t=' + Date.now(), {cache: 'no-store', signal: ctl.signal});
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.arrayBuffer();
+    } finally { clearTimeout(tm); }
+  }
+  async function getFile(){
+    const store = 'caches' in window ? await caches.open(STORE) : null;
+    try {
+      const buf = await download();
+      if (store) await store.put(FILE, new Response(buf.slice(0)));
+      return {buf, offline: false};
+    } catch (e) {
+      const saved = store && await store.match(FILE);
+      if (!saved) throw new Error('No connection. Check your internet and try again.');
+      return {buf: await saved.arrayBuffer(), offline: true};
+    }
+  }
+  async function open(key, buf){
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12), additionalData: enc('page')}, key, buf.slice(12));
+    return JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+
+  function show(key, file, page){
+    const html = page.html; delete page.html;
+    window.GD_CLOUD = Object.assign(page, {
+      offline: file.offline,
+      peek: async () => { const p = await open(key, await download()); delete p.html; return p; },
+      forget: async () => { await db('readwrite', s => s.delete('key')); for (const k of await caches.keys()) await caches.delete(k); },
+      send: async cmd => {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv, additionalData: enc('command')}, key, enc(JSON.stringify(cmd))));
+        let s = ''; for (const b of iv) s += String.fromCharCode(b); for (const b of ct) s += String.fromCharCode(b);
+        const r = await fetch(`https://api.github.com/repos/${page.repo}/actions/workflows/sync.yml/dispatches`, {
+          method: 'POST', headers: {'Authorization': 'Bearer ' + page.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
+          body: JSON.stringify({ref: 'main', inputs: {command: btoa(s)}})});
+        if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('GitHub refused the request. The refresh token may have expired.');
+        if (!r.ok) throw new Error(`GitHub did not accept the request (${r.status}).`);
+      }
+    });
+    document.open(); document.write(html); document.close();
+  }
+
+  function ask(msg){
+    $('h').textContent = 'Unlock'; $('lead').hidden = $('f').hidden = false; $('msg').textContent = msg || '';
+  }
+  $('f').onsubmit = async e => {
+    e.preventDefault(); $('go').disabled = true; $('msg').textContent = '';
+    try {
+      const key = await makeKey($('p').value), file = await getFile();
+      let page; try { page = await open(key, file.buf); } catch (x) { throw new Error('Wrong password.'); }
+      await db('readwrite', s => s.put(key, 'key')).catch(() => {});
+      show(key, file, page); return;
+    } catch (x) { $('msg').textContent = x.message; }
+    $('go').disabled = false;
+  };
+
+  (async () => {
+    if (!('DecompressionStream' in window) || !crypto.subtle) { $('h').textContent = 'Update needed'; $('msg').textContent = 'This needs iOS 16.4 or later.'; return; }
+    const key = await db('readonly', s => s.get('key')).catch(() => null);
+    if (!key) { ask(); return; }
+    try {
+      const file = await getFile();
+      let page; try { page = await open(key, file.buf); } catch (x) { ask('The password has changed. Enter the new one.'); return; }
+      show(key, file, page);
+    } catch (x) { $('h').textContent = 'Not available'; $('msg').textContent = x.message; }
+  })();
+})();
+</script>
+</body>
+</html>

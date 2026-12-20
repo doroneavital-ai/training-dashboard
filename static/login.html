@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Log in · Training Dashboard</title>
+<meta name="theme-color" content="#0d0d0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0d0d0c;color:#f0efec;color-scheme:dark;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:340px}
+img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+h1{font-size:24px;letter-spacing:-.02em;margin:18px 0 4px}
+p{margin:0 0 18px;color:#c3c2b7;font-size:15px}
+label{display:block;font-size:13px;font-weight:600;color:#c3c2b7;margin:12px 0 6px}
+input,button{width:100%;height:50px;border-radius:12px;font:inherit}
+input{border:1px solid #3d3d3a;background:#1a1a19;color:inherit;padding:0 14px}
+input:focus-visible,button:focus-visible{outline:2px solid #8fb573;outline-offset:2px}
+button{margin-top:16px;border:0;background:#f0efec;color:#0b0b0b;font-weight:650;cursor:pointer}
+button:disabled{opacity:.5}
+#msg{min-height:24px;margin:14px 0 0;color:#e66767}
+#msg.ok{color:#8fb573}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <img src="/icon-192.png" alt="">
+  <h1 id="h">Log in</h1>
+  <p id="lead">Enter your dashboard password.</p>
+  <form id="f" hidden>
+    <input type="text" name="username" autocomplete="username" value="dashboard" hidden>
+    <label for="p1">Password</label>
+    <input id="p1" type="password" autocomplete="current-password" required>
+    <div id="again" hidden>
+      <label for="p2">Password again</label>
+      <input id="p2" type="password" autocomplete="new-password">
+    </div>
+    <button id="go">Log in</button>
+  </form>
+  <div id="msg" role="status" aria-live="polite"></div>
+</main>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const say = (t, ok) => { $('msg').textContent = t; $('msg').className = ok ? 'ok' : ''; };
+  const post = async (url, body) => {
+    const r = await fetch(url, {method: 'POST', headers: {'X-Dashboard': '1', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || 'The dashboard did not answer.');
+  };
+  let s;
+  try { s = await (await fetch('/api/login', {cache: 'no-store'})).json(); }
+  catch (e) { $('lead').textContent = ''; say('Your computer is not reachable. It may be asleep, or Tailscale may be off.'); return; }
+
+  const setup = s.local; // on the computer itself this page sets the password
+  if (!setup && !s.hasPassword) {
+    $('lead').textContent = 'No password has been set yet. On your computer, open the dashboard, click the bell, then "Set password". After that, come back here.';
+    return;
+  }
+  if (setup) {
+    $('h').textContent = s.hasPassword ? 'Change password' : 'Set a password';
+    $('lead').textContent = 'Your phone will ask for it. Use at least 10 characters.' + (s.hasPassword ? ' Changing it signs out every device.' : '');
+    $('again').hidden = false; $('p2').required = true;
+    $('p1').autocomplete = 'new-password'; $('go').textContent = 'Save password';
+  }
+  $('f').hidden = false;
+  $('f').onsubmit = async e => {
+    e.preventDefault();
+    if (setup && $('p1').value !== $('p2').value) { say('The two passwords are different.'); return; }
+    $('go').disabled = true; say('');
+    try {
+      await post(setup ? '/api/password' : '/api/login', {password: $('p1').value});
+      if (setup) { $('f').hidden = true; say('Password saved. You can now log in on your phone.', true); }
+      else location.replace('/');
+    } catch (err) { say(err instanceof TypeError ? 'Your computer is not reachable.' : err.message); }
+    $('go').disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
